@@ -22,21 +22,25 @@ export class EventsService {
 	}
 
 	subscribe<Event extends keyof EventMap>(type: Event, listener: (e: CustomEvent<EventMap[Event]["detail"]>) => void) {
+		// @ts-expect-error -- listener event type not matching
 		this.eventTarget.addEventListener(type, listener);
 	}
 
 	unsubscribe<Event extends keyof EventMap>(type: Event, listener: (e: CustomEvent<EventMap[Event]["detail"]>) => void) {
+		// @ts-expect-error -- listener event type not matching
 		this.eventTarget.removeEventListener(type, listener);
 	}
 
 	subscribeAll(listener: (e: CustomEvent<ServerEvent>) => void) {
 		for (const event of Object.values(EventIdentifiers)) {
+			// @ts-expect-error -- listener event type not matching
 			this.eventTarget.addEventListener(event, listener);
 		}
 	}
 
 	unsubscribeAll(listener: (e: CustomEvent<ServerEvent>) => void) {
 		for (const event of Object.values(EventIdentifiers)) {
+			// @ts-expect-error -- listener event type not matching
 			this.eventTarget.removeEventListener(event, listener);
 		}
 	}

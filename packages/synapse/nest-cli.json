@@ -6,8 +6,7 @@
     "deleteOutDir": true,
 		"assets": [
 			{
-				"include": "./services/database/migrations/*.sql",
-				"outDir": "./dist/src/"
+				"include": "./services/database/migrations/*.sql"
 			}
 		]
   }
