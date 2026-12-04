@@ -1,6 +1,6 @@
 # Self Hosting
 
-Docker is currently the recommended and only supported way of running the Headbase server.  
+Docker is currently the recommended and only supported way of running the Headbase server.
 
 ## Using the Docker image
 
@@ -12,7 +12,7 @@ docker pull ghcr.io/headbase-app/server
 ```
 
 You can then run the image, however remember:
-- You must supply all environment variables as defined in `packages/server/.env.example`.
+- You must supply all environment variables as defined in `packages/synapse/.env.example`.
 - You will need to expose the port which matches the `PORT` environment variable you define, for example `-p 8080:8080`.
 
 ## Development

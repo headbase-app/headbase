@@ -1,66 +1,89 @@
-# Synapse Relay
+# `@headbase-app/synapse`
+The Headbase server for cloud backups and cross-device synchronisation, built using Nest.js.
 
-Synapse is a private WebSocket relay server with peer discovery, broadcasting & direct messaging between peers and message filtering via topics.
+If you just want to self-host a sever instance, it's recommended to use Docker and follow the [self-hosting instructions](../../docs/self-hosting/index.md) rather than setting up this Node.js project from scratch.
 
-The [server protocol](/docs/specs/synapse-001.md) and implementation are designed to be application agnostic, however the use case within Headbase is allowing different devices (peers) to connect and synchronization data.
+## Local development setup
 
-**Features:**
-- Authentication via static secret ([hopefully changing to public/private key in future]()).
-- No "global" or "public" relay, peers share their own private relay. (currently via arbitrary id, hopefully via public key in future as per above).
-- Lightweight message protocol to ensure peer compatibility.
-- Peer discovery mechanism.
-- Broadcast and direct messaging supported between peers.
-- Message topics allow peers to request a filtered subset of broadcast messages.
+### 0. Prerequisites
+- [Postgres](https://www.postgresql.org/download/) is used for the application database.
 
-## Usage
-Docker is the only supported way of running a relay in production. You can learn more at [docs/user/self-hosting.md](./docs/user/self-hosting.md).
+### 1. Setup database
 
-## Local Development
+The required actions here will depend on how you want to run your database, for example using a local postgres install or connecting to a remote development database.
+If in doubt, it is recommended to run a local database as E2E tests run constant setup/teardown tasks.
 
-### Prerequisites
-- Node.js and NPM (LTS)
-- Docker (if testing docker builds)
+**Important notes:**
+- The application depends on `uuid_generate_v4` so ensure the `uuid-ossp` extension is installed.
+- Migrations are ran by the application at runtime using [drizzle](https://orm.drizzle.team/docs/migrations) which [currently requires](https://github.com/drizzle-team/drizzle-orm/pull/4025) permissions to `create schema`, so you must set this permission accordingly in your environment.
 
-### Setup
+#### Example local setup steps:
 
-1. Install dependencies:
+Run `psql postgres` and then:
+```bash
+create user headbase with password 'password' login;
+create database headbase;
+\c headbase
+grant create on schema public to headbase;
+grant create on database headbase to headbase;
+create extension if not exists "uuid-ossp";
 ```
+
+### 2. Install dependencies
+```shell
 npm install
 ```
 
-2. Configure environment variables (if desired, the server has defaults it will use):
-```
+### 3. Setup environment
+You will have to configure environment variables, especially `AUTH_*` and `DATABASE_URL` if you edited the `setup.sql` script or created your database a different way.
+```shell
 cp .env.example .env
 ```
 
-### Development
+## Running the app
 
-1. Run the app in dev mode:
-```
-npm start
-```
+### Development mode
+```bash
+# run app in dev mode
+$ npm start
 
-2. Run tests:
-```
-npm run tests
-```
-
-3. Run a build:
-```
-npm run build
+# run in watch mode, restarting server on file changes
+$ npm run start:watch
 ```
 
-4. Run the build:
+### Production build
+
+```bash
+# build the application, outputting to ./dist/
+$ npm run build
+
+# run the production build in ./dist/
+$ npm run start:prod
 ```
-npm run start:build
+
+## Testing the app
+
+### Run all tests
+```bash
+# run all tests (e2e and unit)
+$ npm run test
+
+# run test coverage
+$ npm run test:cov
 ```
 
-## Contributions
-This project is currently open source, not open contribution.
-This is a personal project in its early stages. You're welcome to try it out, ask questions, raise bug reports etc but
-it wouldn't be practical to accept external code contributions or feature requests yet.
+### Run E2E tests
+Run E2E tests that use supertest to make API requests against the application like a real user.
+This is done by using an E2E test helper `./testing/e2e-helper.ts` which provides setup/teardown of the app and utility functions.
 
-I'm open to this changing in the future once the project is more stable, collaboration is one of the great things about open source after all!
+```bash
+$ npm run test:e2e
+```
 
-## License
-Headbase projects are released under the [GNU AGPLv3](https://choosealicense.com/licenses/agpl-3.0/) licence.
+### Run unit tests
+Run unit tests which focus on testing isolated functionality directly, covering cases E2E tests miss and features which benefit from extra internal testing.
+These tests don't spin up the full application or depend on external setup, utilising mocking when required instead.
+
+```bash
+$ npm run test:unit
+```

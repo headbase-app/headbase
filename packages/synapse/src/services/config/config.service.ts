@@ -1,48 +1,29 @@
-import { loadEnvFile } from 'node:process';
-loadEnvFile();
+import * as dotenv from "dotenv";
+import { ConfigSchema } from "./config-schema";
+import { Injectable } from "@nestjs/common";
 
-export interface Config {
-	server: {
-		port: number;
-	},
-	relay: {
-		serverVersion: string;
-		accessSecret: string | null;
-		connectionCheckInterval: number;
-	}
-}
-export type ConfigOverride = Partial<{server: Partial<Config['server']>, relay: Partial<Config['relay']>}>
+dotenv.config({ quiet: true });
 
+/**
+ * A service containing configuration for use across the application.
+ *
+ * Although configuration is basically just a plain object its wrapped in this class to allow it
+ * to be used in the NestJS DI system.
+ * The config uses a zod schema, so it will throw an error if the config doesn't follow the schema.
+ */
+@Injectable()
 export class ConfigService {
-	#vars?: Config;
-
-	constructor(
-		private configOverride?: ConfigOverride
-	) {}
-
-	config() {
-		if (this.#vars) return this.#vars;
-
-		// todo: parse/validate variables before using
-		const PORT = parseInt(process.env.PORT as string) || 8080
-		const ACCESS_SECRET = process.env.ACCESS_SECRET || null
-		const SERVER_VERSION = "v1.0"
-		const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",") : ["*"]
-		const CONNECTION_CHECK_INTERVAL = parseInt(process.env.CONNECTION_CHECK_INTERVAL as string) || 30000
-
-		this.#vars = {
-			server: {
-				port: PORT,
-				...(this.configOverride ? this.configOverride.server : {}),
-			},
-			relay: {
-				serverVersion: SERVER_VERSION,
-				accessSecret: ACCESS_SECRET,
-				connectionCheckInterval: CONNECTION_CHECK_INTERVAL,
-				...(this.configOverride ? this.configOverride.relay : {}),
-			}
-		}
-
-		return this.#vars;
-	}
+	readonly vars: ConfigSchema = ConfigSchema.parse({
+		general: {
+			port: parseInt(process.env.PORT as string),
+			allowedOrigins: process.env.ALLOWED_ORIGINS?.includes(",") ? process.env.ALLOWED_ORIGINS.split(",") : (process.env.ALLOWED_ORIGINS ?? []),
+			logLevel: process.env.LOG_LEVEL ?? "minimal",
+		},
+		database: {
+			url: process.env.DATABASE_URL,
+		},
+		auth: {
+			adminSecret: process.env.AUTH_ADMIN_SECRET,
+		},
+	});
 }
