@@ -1,7 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { AccessUnauthorizedError } from "@services/errors/access/access-unauthorized.error";
-import { RequestWithContext } from "@common/request-context";
-import { ConfigService } from "@services/config/config.service";
+
+import { AccessUnauthorizedError } from "@services/errors/access/access-unauthorized.error.js";
+import { RequestWithContext } from "@common/request-context.js";
+import { ConfigService } from "@services/config/config.service.js";
 
 /**
  * An "admin" authentication guard which sits at the controller layer.

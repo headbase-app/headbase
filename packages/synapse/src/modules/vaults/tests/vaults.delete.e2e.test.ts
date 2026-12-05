@@ -1,13 +1,13 @@
-import { describe, expect, test, beforeAll, beforeEach, afterAll } from "@jest/globals";
+import { describe, expect, test, beforeAll, beforeEach, afterAll } from "vitest";
 import { HttpStatus } from "@nestjs/common";
 
 import { ErrorIdentifiers } from "@headbase-app/contracts";
 
-import { TestHelper } from "@testing/test-helper";
-import { expectUnauthorized } from "@testing/common/expect-unauthorized";
-import { testVault1 } from "@testing/data/vaults";
-import { expectBadRequest } from "@testing/common/expect-bad-request";
-import { expectNotFound } from "@testing/common/expect-not-found";
+import { TestHelper } from "@testing/test-helper.js";
+import { expectUnauthorized } from "@testing/common/expect-unauthorized.js";
+import { testVault1 } from "@testing/data/vaults.js";
+import { expectBadRequest } from "@testing/common/expect-bad-request.js";
+import { expectNotFound } from "@testing/common/expect-not-found.js";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {

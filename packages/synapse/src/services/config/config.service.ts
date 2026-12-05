@@ -1,6 +1,7 @@
 import * as dotenv from "dotenv";
-import { ConfigSchema } from "./config-schema";
 import { Injectable } from "@nestjs/common";
+
+import { ConfigSchema } from "./config-schema.js";
 
 dotenv.config({ quiet: true });
 

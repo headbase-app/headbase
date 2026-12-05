@@ -1,9 +1,10 @@
 import { forwardRef, Module } from "@nestjs/common";
-import { ObjectsHttpController } from "./objects.controller";
-import { ObjectsService } from "@modules/objects/objects.service";
-import { ServicesModule } from "@services/services.module";
-import { AuthModule } from "@modules/auth/auth.module";
-import { VaultsModule } from "@modules/vaults/vaults.module";
+
+import { ObjectsHttpController } from "./objects.controller.js";
+import { ObjectsService } from "@modules/objects/objects.service.js";
+import { ServicesModule } from "@services/services.module.js";
+import { AuthModule } from "@modules/auth/auth.module.js";
+import { VaultsModule } from "@modules/vaults/vaults.module.js";
 
 @Module({
 	imports: [ServicesModule, AuthModule, forwardRef(() => VaultsModule)],

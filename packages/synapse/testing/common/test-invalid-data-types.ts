@@ -1,4 +1,4 @@
-import { test } from "@jest/globals";
+import { test } from "vitest";
 
 import { expectBadRequest } from "./expect-bad-request";
 import { TestHelper } from "../test-helper";

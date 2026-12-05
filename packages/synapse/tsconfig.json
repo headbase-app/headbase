@@ -1,4 +1,5 @@
 {
+	"include": ["src", "testing"],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
@@ -12,13 +13,13 @@
     "allowSyntheticDefaultImports": true,
     "target": "ES2023",
     "sourceMap": true,
-		"rootDir": ".",
+		"rootDir": "./",
     "outDir": "./dist",
     "incremental": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
 		"strict": true,
-		"types": ["node", "vitest/globals"],
+		"types": ["node"],
 		"paths": {
 			"@common/*": ["./src/common/*"],
 			"@services/*": ["./src/services/*"],

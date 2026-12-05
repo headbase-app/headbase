@@ -1,9 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 
 import { UpdateVaultDto, VaultsURLParams, VaultDto, ObjectDto } from "@headbase-app/contracts";
-import { VaultsService } from "@modules/vaults/vaults.service";
-import { AdminGuard } from "@modules/auth/admin.guard";
-import { ObjectsService } from "@modules/objects/objects.service";
+
+import { VaultsService } from "@modules/vaults/vaults.service.js";
+import { AdminGuard } from "@modules/auth/admin.guard.js";
+import { ObjectsService } from "@modules/objects/objects.service.js";
 
 @Controller({
 	path: "/vaults",

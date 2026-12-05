@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Patch, UseGuards } from "@nestjs/common";
 
-import { ServerManagementService, UpdateServerSettingsDto } from "@modules/server/server.service";
-import { AdminGuard } from "@modules/auth/admin.guard";
+import { ServerManagementService, UpdateServerSettingsDto } from "@modules/server/server.service.js";
+import { AdminGuard } from "@modules/auth/admin.guard.js";
 
 @Controller({
 	path: "/server",

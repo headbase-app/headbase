@@ -1,8 +1,9 @@
 import { Controller, Delete, Get, Param, UseGuards } from "@nestjs/common";
 
 import { ObjectsURLParams } from "@headbase-app/contracts";
-import { ObjectsService } from "@modules/objects/objects.service";
-import { AdminGuard } from "@modules/auth/admin.guard";
+
+import { ObjectsService } from "@modules/objects/objects.service.js";
+import { AdminGuard } from "@modules/auth/admin.guard.js";
 
 @Controller({
 	path: "/objects",

@@ -3,9 +3,9 @@ import { Injectable } from "@nestjs/common";
 
 import { ServerInfoDto } from "@headbase-app/contracts";
 
-import { DatabaseService } from "@services/database/database.service";
-import { SystemError } from "@services/errors/base/system.error";
-import { settings } from "@services/database/schema/schema";
+import { DatabaseService } from "@services/database/database.service.js";
+import { SystemError } from "@services/errors/base/system.error.js";
+import { settings } from "@services/database/schema/schema.js";
 
 export type HealthStatus = "ok" | "degraded" | "error";
 

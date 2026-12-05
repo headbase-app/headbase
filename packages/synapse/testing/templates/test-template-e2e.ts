@@ -1,4 +1,4 @@
-import { test, describe, afterAll, beforeAll, beforeEach, expect } from "@jest/globals";
+import { test, describe, afterAll, beforeAll, beforeEach, expect } from "vitest";
 
 import { TestHelper } from "@testing/test-helper";
 

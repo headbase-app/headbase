@@ -1,9 +1,10 @@
-import { test, describe, afterAll, beforeAll, beforeEach, expect } from "@jest/globals";
+import { test, describe, afterAll, beforeAll, beforeEach, expect } from "vitest";
 
-import { TestHelper } from "@testing/test-helper";
-import { testVault1 } from "@testing/data/vaults";
 import { ObjectDto } from "@headbase-app/contracts";
-import { expectUnauthorized } from "@testing/common/expect-unauthorized";
+
+import { TestHelper } from "@testing/test-helper.js";
+import { testVault1 } from "@testing/data/vaults.js";
+import { expectUnauthorized } from "@testing/common/expect-unauthorized.js";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {
@@ -69,17 +70,17 @@ describe("Create Object - /v1/vaults/:vaultId/objects [POST]", () => {
 	});
 
 	// Testing all unique constraint work.
-	describe("None Unique Data", () => {});
+	describe.todo("None Unique Data", () => {});
 
 	// Data validation .
-	describe("Data Validation", () => {});
+	describe.todo("Data Validation", () => {});
 
 	// Testing relationship validation works (fails on invalid foreign keys).
-	describe("Relationship Validation", () => {});
+	describe.todo("Relationship Validation", () => {});
 
 	// Testing internal/system fields are not user editable (timestamps, id, owner relationships etc).
-	describe("Forbidden Fields", () => {});
+	describe.todo("Forbidden Fields", () => {});
 
 	// Testing invalid type validation works (pass number to sting field, malformed data etc).
-	describe("Invalid Data", () => {});
+	describe.todo("Invalid Data", () => {});
 });

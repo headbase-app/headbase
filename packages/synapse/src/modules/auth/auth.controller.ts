@@ -1,5 +1,6 @@
 import { Controller, Get, HttpStatus, UseGuards } from "@nestjs/common";
-import { AdminGuard } from "@modules/auth/admin.guard";
+
+import { AdminGuard } from "@modules/auth/admin.guard.js";
 
 @Controller({
 	path: "/auth",

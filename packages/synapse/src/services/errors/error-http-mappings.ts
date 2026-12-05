@@ -1,5 +1,6 @@
-import { ErrorIdentifiers } from "@headbase-app/contracts";
 import { HttpStatus } from "@nestjs/common";
+
+import { ErrorIdentifiers } from "@headbase-app/contracts";
 
 export interface ErrorHttpMapping {
 	identifier: string;

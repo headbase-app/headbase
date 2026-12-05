@@ -1,9 +1,9 @@
-import { describe, expect, test, beforeAll, beforeEach, afterAll } from "@jest/globals";
+import { describe, expect, test, beforeAll, beforeEach, afterAll } from "vitest";
 import { HttpStatus } from "@nestjs/common";
 
-import { TestHelper } from "@testing/test-helper";
-import { expectUnauthorized } from "@testing/common/expect-unauthorized";
-import { testVault1 } from "@testing/data/vaults";
+import { TestHelper } from "@testing/test-helper.js";
+import { expectUnauthorized } from "@testing/common/expect-unauthorized.js";
+import { testVault1 } from "@testing/data/vaults.js";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {
@@ -66,7 +66,7 @@ describe("Update Vaults - /v1/vaults [PATCH]", () => {
 	//   describe("Required Field Validation", () => {})
 	//
 	// Testing internal/system fields are not user editable (timestamps, id, owner relationships etc).
-	describe("Forbidden Field Validation", () => {});
+	describe.todo("Forbidden Field Validation", () => {});
 	//
 	//   // Testing logical validation works (string formats like email, number ranges, etc)
 	//   describe("Logical Validation", () => {})

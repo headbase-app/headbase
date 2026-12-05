@@ -1,14 +1,14 @@
-import { describe, expect, test, beforeAll, beforeEach, afterAll } from "@jest/globals";
+import { describe, expect, test, beforeAll, beforeEach, afterAll } from "vitest";
 
 import { ErrorIdentifiers } from "@headbase-app/contracts";
 
-import { TestHelper } from "@testing/test-helper";
-import { expectBadRequest } from "@testing/common/expect-bad-request";
-import { testMalformedData } from "@testing/common/test-malformed-data";
-import { testInvalidDataTypes } from "@testing/common/test-invalid-data-types";
-import { testMissingField } from "@testing/common/test-missing-field";
-import { exampleVault1, testVault1 } from "@testing/data/vaults";
-import { expectUnauthorized } from "@testing/common/expect-unauthorized";
+import { TestHelper } from "@testing/test-helper.js";
+import { expectBadRequest } from "@testing/common/expect-bad-request.js";
+import { testMalformedData } from "@testing/common/test-malformed-data.js";
+import { testInvalidDataTypes } from "@testing/common/test-invalid-data-types.js";
+import { testMissingField } from "@testing/common/test-missing-field.js";
+import { exampleVault1, testVault1 } from "@testing/data/vaults.js";
+import { expectUnauthorized } from "@testing/common/expect-unauthorized.js";
 
 const testHelper: TestHelper = new TestHelper();
 beforeAll(async () => {
@@ -138,7 +138,7 @@ describe("Create Vaults - /v1/vaults [POST]", () => {
 		});
 	});
 
-	describe("Relationship Validation", () => {});
+	describe.todo("Relationship Validation", () => {});
 
 	// describe("Forbidden Field Validation", () => {})
 

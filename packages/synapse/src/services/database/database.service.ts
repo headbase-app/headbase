@@ -2,12 +2,12 @@ import postgres, { Sql } from "postgres";
 import { sql } from "drizzle-orm";
 import { drizzle, PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { Injectable } from "@nestjs/common";
-
-import { schema } from "./schema/schema";
-import { ConfigService } from "@services/config/config.service";
-import { HealthStatus } from "@modules/server/server.service";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+
+import { ConfigService } from "@services/config/config.service.js";
+import { HealthStatus } from "@modules/server/server.service.js";
+import { schema } from "./schema/schema.js";
 
 @Injectable()
 export class DatabaseService {

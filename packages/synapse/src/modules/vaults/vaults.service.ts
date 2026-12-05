@@ -2,15 +2,16 @@ import { Injectable } from "@nestjs/common";
 import postgres from "postgres";
 import { DrizzleQueryError, eq, getTableColumns } from "drizzle-orm";
 import { ErrorIdentifiers, UpdateVaultDto, VaultDto } from "@headbase-app/contracts";
-import { EventsService } from "@services/events/events.service";
-import { EventIdentifiers } from "@services/events/events";
-import { DatabaseService } from "@services/database/database.service";
-import { vaults } from "@services/database/schema/schema";
-import { SystemError } from "@services/errors/base/system.error";
-import { ResourceRelationshipError } from "@services/errors/resource/resource-relationship.error";
-import { PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes";
-import { ResourceNotFoundError } from "@services/errors/resource/resource-not-found.error";
-import { isoFormat } from "@services/database/schema/iso-format-date";
+
+import { EventsService } from "@services/events/events.service.js";
+import { EventIdentifiers } from "@services/events/events.js";
+import { DatabaseService } from "@services/database/database.service.js";
+import { vaults } from "@services/database/schema/schema.js";
+import { SystemError } from "@services/errors/base/system.error.js";
+import { ResourceRelationshipError } from "@services/errors/resource/resource-relationship.error.js";
+import { PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes.js";
+import { ResourceNotFoundError } from "@services/errors/resource/resource-not-found.error.js";
+import { isoFormat } from "@services/database/schema/iso-format-date.js";
 
 @Injectable()
 export class VaultsService {
