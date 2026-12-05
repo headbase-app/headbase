@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, Param, UseGuards } from "@nestjs/common";
 
 import { ObjectsURLParams } from "@headbase-app/contracts";
 import { ObjectsService } from "@modules/objects/objects.service";

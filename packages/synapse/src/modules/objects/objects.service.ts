@@ -51,7 +51,6 @@ export class ObjectsService {
 	}
 
 	convertObjectWithVault(objectWithVaultDto: ObjectWithVaultDto): ObjectDto {
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- purposely removing vaultId from object.
 		const { vaultId: _vaultId, ...objectDto } = objectWithVaultDto;
 		return objectDto;
 	}

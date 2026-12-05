@@ -3,7 +3,6 @@ import { describe, expect, test, beforeAll, beforeEach, afterAll } from "@jest/g
 import { ErrorIdentifiers } from "@headbase-app/contracts";
 
 import { TestHelper } from "@testing/test-helper";
-import { expectForbidden } from "@testing/common/expect-forbidden";
 import { expectBadRequest } from "@testing/common/expect-bad-request";
 import { testMalformedData } from "@testing/common/test-malformed-data";
 import { testInvalidDataTypes } from "@testing/common/test-invalid-data-types";

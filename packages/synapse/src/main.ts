@@ -12,4 +12,4 @@ async function bootstrap() {
 	const serverLogger = new Logger("Server");
 	serverLogger.log(`Server started and listening at: http://localhost:${configService.vars.general.port}`);
 }
-bootstrap();
+void bootstrap();

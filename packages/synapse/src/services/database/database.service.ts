@@ -66,7 +66,7 @@ export class DatabaseService {
 		try {
 			await this.db.execute(sql`select 1`);
 			return "ok";
-		} catch (error) {
+		} catch (e) {
 			return "error";
 		}
 	}

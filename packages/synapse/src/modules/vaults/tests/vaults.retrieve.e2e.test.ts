@@ -5,9 +5,9 @@ import { ErrorIdentifiers } from "@headbase-app/contracts";
 
 import { TestHelper } from "@testing/test-helper";
 import { expectUnauthorized } from "@testing/common/expect-unauthorized";
-import { expectForbidden } from "@testing/common/expect-forbidden";
+
 import { expectNotFound } from "@testing/common/expect-not-found";
-import { testVault3, testVault1 } from "@testing/data/vaults";
+import { testVault1 } from "@testing/data/vaults";
 import { expectBadRequest } from "@testing/common/expect-bad-request";
 
 const testHelper = new TestHelper();

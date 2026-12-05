@@ -3,9 +3,7 @@ import { HttpStatus } from "@nestjs/common";
 
 import { TestHelper } from "@testing/test-helper";
 import { expectUnauthorized } from "@testing/common/expect-unauthorized";
-import { expectForbidden } from "@testing/common/expect-forbidden";
-import { testVault3, testVault1 } from "@testing/data/vaults";
-import { expectBadRequest } from "@testing/common/expect-bad-request";
+import { testVault1 } from "@testing/data/vaults";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {

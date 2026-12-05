@@ -5,7 +5,7 @@ import { ErrorIdentifiers, UpdateVaultDto, VaultDto } from "@headbase-app/contra
 import { EventsService } from "@services/events/events.service";
 import { EventIdentifiers } from "@services/events/events";
 import { DatabaseService } from "@services/database/database.service";
-import { objects, vaults } from "@services/database/schema/schema";
+import { vaults } from "@services/database/schema/schema";
 import { SystemError } from "@services/errors/base/system.error";
 import { ResourceRelationshipError } from "@services/errors/resource/resource-relationship.error";
 import { PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes";
