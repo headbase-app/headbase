@@ -54,7 +54,6 @@
 		"@nestjs/testing": "^12.0.0",
 		"@types/bcrypt": "^6.0.0",
 		"@types/express": "^5.0.6",
-		"@types/jsonwebtoken": "^9.0.10",
 		"@types/node": "^25.0.3",
 		"@types/supertest": "^6.0.3",
 		"drizzle-kit": "^0.31.8",
