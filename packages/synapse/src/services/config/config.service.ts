@@ -1,9 +1,9 @@
-import * as dotenv from "dotenv";
 import { Injectable } from "@nestjs/common";
+import { loadEnvFile } from 'node:process';
 
 import { ConfigSchema } from "./config-schema.js";
 
-dotenv.config({ quiet: true });
+loadEnvFile();
 
 /**
  * A service containing configuration for use across the application.
