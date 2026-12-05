@@ -1,5 +1,5 @@
 import { NestFactory } from "@nestjs/core";
-import { NestApplicationOptions, VersioningType } from "@nestjs/common";
+import {NestApplicationOptions, StandardSchemaValidationPipe, VersioningType} from "@nestjs/common";
 import helmet from "helmet";
 import { NextFunction, Request, Response } from "express";
 import { NestExpressApplication } from "@nestjs/platform-express";
@@ -38,6 +38,9 @@ export async function createApp(options?: NestApplicationOptions) {
 	});
 
 	app.useGlobalFilters(new ErrorFilter());
+
+	// Enable using Zod schemas for validation
+	app.useGlobalPipes(new StandardSchemaValidationPipe());
 
 	return app;
 }

@@ -2,7 +2,6 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@n
 
 import { UpdateVaultDto, VaultsURLParams, VaultDto, ObjectDto } from "@headbase-app/contracts";
 import { VaultsService } from "@modules/vaults/vaults.service";
-import { ZodValidationPipe } from "@common/zod-validator.pipe";
 import { AdminGuard } from "@modules/auth/admin.guard";
 import { ObjectsService } from "@modules/objects/objects.service";
 
@@ -18,12 +17,12 @@ export class VaultsHttpController {
 	) {}
 
 	@Post()
-	async createVault(@Body(new ZodValidationPipe(VaultDto)) vaultDto: VaultDto) {
+	async createVault(@Body({schema: VaultDto}) vaultDto: VaultDto) {
 		return this.vaultsService.create(vaultDto);
 	}
 
 	@Get(":vaultId")
-	async getVault(@Param(new ZodValidationPipe(VaultsURLParams)) params: VaultsURLParams) {
+	async getVault(@Param({schema: VaultsURLParams}) params: VaultsURLParams) {
 		return this.vaultsService.get(params.vaultId);
 	}
 
@@ -33,22 +32,22 @@ export class VaultsHttpController {
 	}
 
 	@Patch(":vaultId")
-	async updateVault(@Param(new ZodValidationPipe(VaultsURLParams)) params: VaultsURLParams, @Body(new ZodValidationPipe(UpdateVaultDto)) updateVaultDto: UpdateVaultDto) {
+	async updateVault(@Param({schema: VaultsURLParams}) params: VaultsURLParams, @Body({schema: UpdateVaultDto}) updateVaultDto: UpdateVaultDto) {
 		return this.vaultsService.update(params.vaultId, updateVaultDto);
 	}
 
 	@Delete(":vaultId")
-	async deleteVault(@Param(new ZodValidationPipe(VaultsURLParams)) params: VaultsURLParams) {
+	async deleteVault(@Param({schema: VaultsURLParams}) params: VaultsURLParams) {
 		return this.vaultsService.delete(params.vaultId);
 	}
 
 	@Post(":vaultId/objects")
-	async createObject(@Param(new ZodValidationPipe(VaultsURLParams)) params: VaultsURLParams, @Body(new ZodValidationPipe(ObjectDto)) objectDto: ObjectDto) {
+	async createObject(@Param({schema: VaultsURLParams}) params: VaultsURLParams, @Body({schema: ObjectDto}) objectDto: ObjectDto) {
 		return this.objectsService.create(params.vaultId, objectDto);
 	}
 
 	@Get(":vaultId/objects")
-	async getObjectsSnapshot(@Param(new ZodValidationPipe(VaultsURLParams)) params: VaultsURLParams) {
+	async getObjectsSnapshot(@Param({schema: VaultsURLParams}) params: VaultsURLParams) {
 		return this.objectsService.snapshot(params.vaultId);
 	}
 }

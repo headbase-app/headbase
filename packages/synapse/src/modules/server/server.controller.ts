@@ -1,7 +1,6 @@
 import { Body, Controller, Get, Patch, UseGuards } from "@nestjs/common";
 
 import { ServerManagementService, UpdateServerSettingsDto } from "@modules/server/server.service";
-import { ZodValidationPipe } from "@common/zod-validator.pipe";
 import { AdminGuard } from "@modules/auth/admin.guard";
 
 @Controller({
@@ -29,7 +28,7 @@ export class ServerManagementHttpController {
 
 	@Patch("/settings")
 	@UseGuards(AdminGuard)
-	async updateSettings(@Body(new ZodValidationPipe(UpdateServerSettingsDto)) updateDto: UpdateServerSettingsDto) {
+	async updateSettings(@Body({schema: UpdateServerSettingsDto}) updateDto: UpdateServerSettingsDto) {
 		return this.serverManagementService.updateSettings(updateDto);
 	}
 }
