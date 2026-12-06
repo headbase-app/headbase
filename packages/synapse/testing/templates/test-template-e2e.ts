@@ -1,6 +1,7 @@
 import { test, describe, afterAll, beforeAll, beforeEach, expect } from "vitest";
 
-import { TestHelper } from "@testing/test-helper";
+import { TestHelper } from "@testing/test-helper.js";
+import { testUser1 } from "@testing/data/users.js";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {
@@ -17,8 +18,9 @@ describe("Short Description - /v1/path [METHOD]", () => {
 	// Testing success cases/happy paths work.
 	describe("Success Cases", () => {
 		test("Given CONTEXT, When ACTION, Then RESULT", async () => {
-			const adminToken = testHelper.getAdminSecretToken();
-			const { body, statusCode } = await testHelper.client.post("/v1/ROUTE").set("Authorization", `Bearer ${adminToken}`).send({});
+			const sessionToken = await testHelper.getSessionToken(testUser1.id);
+
+			const { body, statusCode } = await testHelper.client.post("/v1/ROUTE").set("Authorization", `Bearer ${sessionToken}`).send({});
 
 			expect(statusCode).toEqual(200);
 			expect(body).toEqual(

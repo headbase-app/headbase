@@ -1,56 +1,101 @@
-import { ObjectDto, VaultDto } from "@headbase-app/contracts";
+import { VaultDto, UserDto } from "@headbase-app/cells";
 
 export const EventIdentifiers = {
-	// Vaults Events
-	VAULT_CREATE: "vault-create",
-	VAULT_UPDATE: "vault-update",
-	VAULT_DELETE: "vault-delete",
-	// Object Events
-	OBJECTS_CREATE: "objects-create",
-	OBJECTS_DELETE: "objects-delete",
+	// Auth Events
+	AUTH_LOGIN: "auth-login",
+	AUTH_LOGOUT: "auth-logout",
+	// User Events
+	USER_CREATE: "user-create",
+	USER_UPDATE: "user-update",
+	USER_DELETE: "user-delete",
+	// Database Events
+	DATABASE_CREATE: "database-create",
+	DATABASE_UPDATE: "database-update",
+	DATABASE_DELETE: "database-delete",
 } as const;
 
-export interface VaultCreateEvent {
-	type: typeof EventIdentifiers.VAULT_CREATE;
+export interface AuthLoginEvent {
+	type: typeof EventIdentifiers.AUTH_LOGIN;
 	detail: {
-		vault: VaultDto;
+		userId: string;
+		sessionId: string;
 	};
 }
-export interface VaultUpdateEvent {
-	type: typeof EventIdentifiers.VAULT_UPDATE;
+export interface AuthLogoutEvent {
+	type: typeof EventIdentifiers.AUTH_LOGOUT;
 	detail: {
-		vault: VaultDto;
-	};
-}
-export interface VaultDeleteEvent {
-	type: typeof EventIdentifiers.VAULT_DELETE;
-	detail: {
-		vault: VaultDto;
+		userId: string;
+		sessionId: string;
 	};
 }
 
-export interface ObjectCreateEvent {
-	type: typeof EventIdentifiers.OBJECTS_CREATE;
+export interface UserCreateEvent {
+	type: typeof EventIdentifiers.USER_CREATE;
 	detail: {
-		object: ObjectDto;
+		user: UserDto;
 	};
 }
-export interface ObjectDeleteEvent {
-	type: typeof EventIdentifiers.OBJECTS_DELETE;
+export interface UserUpdateEvent {
+	type: typeof EventIdentifiers.USER_UPDATE;
 	detail: {
-		object: ObjectDto;
+		sessionId: string;
+		user: UserDto;
+	};
+}
+export interface UserDeleteEvent {
+	type: typeof EventIdentifiers.USER_DELETE;
+	detail: {
+		sessionId: string;
+		userId: string;
+	};
+}
+
+export interface DatabaseCreateEvent {
+	type: typeof EventIdentifiers.DATABASE_CREATE;
+	detail: {
+		sessionId: string;
+		database: VaultDto;
+	};
+}
+export interface DatabaseUpdateEvent {
+	type: typeof EventIdentifiers.DATABASE_UPDATE;
+	detail: {
+		sessionId: string;
+		database: VaultDto;
+	};
+}
+export interface DatabaseDeleteEvent {
+	type: typeof EventIdentifiers.DATABASE_DELETE;
+	detail: {
+		sessionId: string;
+		databaseId: string;
+		ownerId: string; // This is required to allow consumers to know what users to inform of this action
 	};
 }
 
 export interface EventMap {
+	// Auth events
+	[EventIdentifiers.AUTH_LOGIN]: AuthLoginEvent;
+	[EventIdentifiers.AUTH_LOGOUT]: AuthLogoutEvent;
+	// User events
+	[EventIdentifiers.USER_CREATE]: UserCreateEvent;
+	[EventIdentifiers.USER_UPDATE]: UserUpdateEvent;
+	[EventIdentifiers.USER_UPDATE]: UserUpdateEvent;
 	// Vault events
-	[EventIdentifiers.VAULT_CREATE]: VaultCreateEvent;
-	[EventIdentifiers.VAULT_UPDATE]: VaultUpdateEvent;
-	[EventIdentifiers.VAULT_DELETE]: VaultDeleteEvent;
-	// Objects events
-	[EventIdentifiers.OBJECTS_CREATE]: ObjectCreateEvent;
-	[EventIdentifiers.OBJECTS_DELETE]: ObjectDeleteEvent;
+	[EventIdentifiers.DATABASE_CREATE]: DatabaseCreateEvent;
+	[EventIdentifiers.DATABASE_UPDATE]: DatabaseUpdateEvent;
+	[EventIdentifiers.DATABASE_DELETE]: DatabaseDeleteEvent;
 }
 
-export type ServerEvent = VaultCreateEvent | VaultUpdateEvent | VaultDeleteEvent | ObjectCreateEvent | ObjectDeleteEvent;
+export type ServerEvent =
+	| AuthLoginEvent
+	| AuthLogoutEvent
+	| UserCreateEvent
+	| UserUpdateEvent
+	| UserDeleteEvent
+	| DatabaseCreateEvent
+	| DatabaseUpdateEvent
+	| DatabaseDeleteEvent
 export type EventIdentifiers = keyof EventMap;
+
+export type ExternalServerEvent = UserUpdateEvent | UserDeleteEvent | DatabaseCreateEvent | DatabaseUpdateEvent | DatabaseDeleteEvent;

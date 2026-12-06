@@ -1,7 +1,7 @@
 import { test } from "vitest";
 
-import { expectBadRequest } from "./expect-bad-request";
-import { TestHelper } from "../test-helper";
+import { expectBadRequest } from "./expect-bad-request.js";
+import { TestHelper } from "../test-helper.js";
 
 export interface TestInvalidDataTypesConfig {
 	testFieldKey: string;
@@ -11,7 +11,9 @@ export interface TestInvalidDataTypesConfig {
 		endpoint: string;
 		initialData: object;
 	};
-	asAdmin?: boolean;
+	auth?: {
+		userId: string;
+	};
 	testHelper: TestHelper;
 }
 
@@ -23,9 +25,9 @@ export function testInvalidDataTypes(config: TestInvalidDataTypesConfig) {
 		};
 
 		const req = config.testHelper.client[config.req.clientMethod](config.req.endpoint);
-		if (config.asAdmin) {
-			const adminToken = config.testHelper.getAdminSecretToken();
-			req.set("Authorization", `Bearer ${adminToken}`);
+		if (config.auth) {
+			const sessionToken = await config.testHelper.getSessionToken(config.auth.userId);
+			req.set("Authorization", `Bearer ${sessionToken}`);
 		}
 
 		const { body, statusCode } = await req.send(testData);

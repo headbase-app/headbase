@@ -1,29 +1,46 @@
 import { Injectable } from "@nestjs/common";
 import postgres from "postgres";
-import { DrizzleQueryError, eq, getTableColumns } from "drizzle-orm";
-import { ErrorIdentifiers, UpdateVaultDto, VaultDto } from "@headbase-app/contracts";
+import { DrizzleQueryError, eq, getTableColumns, inArray } from "drizzle-orm";
 
+import { ErrorIdentifiers, UpdateVaultDto, VaultDto, VaultsQueryParams } from "@headbase-app/cells";
+
+import { UserContext } from "@common/request-context.js";
 import { EventsService } from "@services/events/events.service.js";
 import { EventIdentifiers } from "@services/events/events.js";
 import { DatabaseService } from "@services/database/database.service.js";
 import { vaults } from "@services/database/schema/schema.js";
 import { SystemError } from "@services/errors/base/system.error.js";
 import { ResourceRelationshipError } from "@services/errors/resource/resource-relationship.error.js";
-import { PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes.js";
+import { PG_FOREIGN_KEY_VIOLATION, PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes.js";
 import { ResourceNotFoundError } from "@services/errors/resource/resource-not-found.error.js";
 import { isoFormat } from "@services/database/schema/iso-format-date.js";
+import {PermissionsService} from "@modules/auth/permissions.service.js";
 
 @Injectable()
 export class VaultsService {
 	constructor(
 		private readonly databaseService: DatabaseService,
 		private readonly eventsService: EventsService,
+		private readonly permissionsService: PermissionsService,
 	) {}
 
 	private static getContextualError(e: any) {
 		if (e instanceof DrizzleQueryError && e.cause instanceof postgres.PostgresError) {
+			if (e.cause.code === PG_FOREIGN_KEY_VIOLATION) {
+				if (e.cause.constraint_name === "vault_owner") {
+					return new ResourceRelationshipError({
+						identifier: ErrorIdentifiers.USER_NOT_FOUND,
+						userMessage: "Attempted to add a vault with owner that doesn't exist.",
+					});
+				}
+			}
 			if (e.cause.code === PG_UNIQUE_VIOLATION) {
-				if (e.cause.constraint_name === "vaults_pk") {
+				if (e.cause.constraint_name === "vault_name_unique") {
+					return new ResourceRelationshipError({
+						identifier: ErrorIdentifiers.RESOURCE_NOT_UNIQUE,
+						userMessage: "Vault owner already has vault with the given name.",
+					});
+				} else if (e.cause.constraint_name === "vaults_pk") {
 					return new ResourceRelationshipError({
 						identifier: ErrorIdentifiers.RESOURCE_NOT_UNIQUE,
 						userMessage: "Vault with given id already exists.",
@@ -38,7 +55,7 @@ export class VaultsService {
 		});
 	}
 
-	async get(vaultId: string) {
+	async get(userContext: UserContext, vaultId: string) {
 		const db = this.databaseService.getDatabase();
 
 		let result: VaultDto[];
@@ -56,10 +73,16 @@ export class VaultsService {
 		}
 		if (!result[0]) {
 			throw new ResourceNotFoundError({
-				identifier: ErrorIdentifiers.VAULT_NOT_FOUND,
+				identifier: ErrorIdentifiers.RESOURCE_NOT_FOUND,
 				userMessage: "The requested vault could not be found.",
 			});
 		}
+
+		await this.permissionsService.guardOwnership({
+			userContext,
+			ownerId: result[0].ownerId,
+			allowAdminBypass: true,
+		});
 
 		return result[0];
 	}
@@ -70,7 +93,13 @@ export class VaultsService {
 	 *
 	 * // todo: use separate verbs like "push" and "sync" rather than "create" and "update" to distinguish resources managed by the server vs local devices?
 	 */
-	async create(vaultDto: VaultDto): Promise<VaultDto> {
+	async create(userContext: UserContext, vaultDto: VaultDto): Promise<VaultDto> {
+		await this.permissionsService.guardOwnership({
+			userContext,
+			ownerId: vaultDto.ownerId,
+			allowAdminBypass: true,
+		});
+
 		const db = this.databaseService.getDatabase();
 
 		let result: VaultDto[];
@@ -91,18 +120,19 @@ export class VaultsService {
 		}
 
 		this.eventsService.dispatch({
-			type: EventIdentifiers.VAULT_CREATE,
+			type: EventIdentifiers.DATABASE_CREATE,
 			detail: {
-				vault: result[0],
+				sessionId: userContext.sessionId,
+				database: result[0],
 			},
 		});
 
 		return result[0];
 	}
 
-	async update(vaultId: string, updateVaultDto: UpdateVaultDto): Promise<VaultDto> {
+	async update(userContext: UserContext, vaultId: string, updateVaultDto: UpdateVaultDto): Promise<VaultDto> {
 		// Fetching vault checks ownership permissions.
-		await this.get(vaultId);
+		await this.get(userContext, vaultId);
 
 		const db = this.databaseService.getDatabase();
 
@@ -125,32 +155,46 @@ export class VaultsService {
 		}
 
 		this.eventsService.dispatch({
-			type: EventIdentifiers.VAULT_UPDATE,
+			type: EventIdentifiers.DATABASE_UPDATE,
 			detail: {
-				vault: result[0],
+				sessionId: userContext.sessionId,
+				database: result[0],
 			},
 		});
 
 		return result[0];
 	}
 
-	async delete(vaultId: string): Promise<void> {
+	async delete(userContext: UserContext, vaultId: string): Promise<void> {
 		// Fetching vault checks ownership permissions.
-		const currentVault = await this.get(vaultId);
+		const vault = await this.get(userContext, vaultId);
 
 		const db = this.databaseService.getDatabase();
 		await db.delete(vaults).where(eq(vaults.id, vaultId));
 
 		this.eventsService.dispatch({
-			type: EventIdentifiers.VAULT_DELETE,
+			type: EventIdentifiers.DATABASE_DELETE,
 			detail: {
-				vault: currentVault,
+				sessionId: userContext.sessionId,
+				databaseId: vaultId,
+				ownerId: vault.ownerId,
 			},
 		});
 	}
 
-	async query() {
+	async query(userContext: UserContext, query: VaultsQueryParams) {
+		const ownerIds = query.ownerIds || [userContext.id];
+
+		for (const ownerId of ownerIds) {
+			await this.permissionsService.guardOwnership({
+				userContext,
+				ownerId: ownerId,
+				allowAdminBypass: true,
+			});
+		}
+
 		const db = this.databaseService.getDatabase();
+
 		return db
 			.select({
 				...getTableColumns(vaults),
@@ -158,6 +202,7 @@ export class VaultsService {
 				updatedAt: isoFormat(vaults.updatedAt),
 			})
 			.from(vaults)
+			.where(inArray(vaults.ownerId, ownerIds))
 			.orderBy(vaults.updatedAt);
 	}
 }

@@ -1,13 +1,17 @@
 import { agent } from "supertest";
-import TestAgent from "supertest/lib/agent";
+import TestAgent from "supertest/lib/agent.js";
 import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
-import { DatabaseService } from "@services/database/database.service";
-import { ServerManagementService } from "@modules/server/server.service";
-import { resetTestData, ScriptOptions } from "./database-scripts";
-import { createApp } from "../src/create-app";
 import { SchedulerRegistry } from "@nestjs/schedule";
-import { ConfigService } from "@services/config/config.service";
+
+import { DatabaseService } from "@services/database/database.service.js";
+import { ServerManagementService } from "@modules/server/server.service.js";
+import { ConfigService } from "@services/config/config.service.js";
+import {TokenService} from "@services/token/token.service.js";
+import {AuthService} from "@modules/auth/auth.service.js";
+import { createApp } from "../src/create-app.js";
+import { resetTestData, ScriptOptions } from "./database-scripts.js";
+
 
 export class TestHelper {
 	private application!: INestApplication<Server>;
@@ -17,11 +21,14 @@ export class TestHelper {
 	async beforeAll() {
 		this.application = await createApp({ logger: false });
 		await this.application.init();
-
 		this.server = this.application.getHttpServer();
 
 		// Setup supertest agent for test requests
 		this.client = agent(this.server);
+
+		// Overwrite the email mode to silence output and prevent actual email sending during test runs.
+		const configService = this.application.get(ConfigService);
+		configService.vars.email.sendMode = "silent";
 	}
 
 	getAppDependency<T>(dependency: any): T {
@@ -29,11 +36,27 @@ export class TestHelper {
 	}
 
 	/**
-	 * Return an admin secret bearer token to user to authenticate server actions.
+	 * Return a session token for the given user.
+	 * Note that automatic setup/teardown (beforeEach) will delete all users and cascade to sessions too.
+	 *
+	 * @param userId
 	 */
-	getAdminSecretToken(): string {
-		const configService = this.application.get(ConfigService);
-		return configService.vars.auth.adminSecret;
+	async getSessionToken(userId: string): Promise<string> {
+		const authService = this.application.get(AuthService);
+		const session = await authService.createSession(userId);
+		return session.token;
+	}
+
+	getEmailVerificationToken(userId: string): string {
+		const envService = this.application.get(ConfigService);
+		const tokenService = this.application.get(TokenService);
+
+		return tokenService.getActionToken({
+			userId: userId,
+			actionType: "verify-email",
+			secret: envService.vars.auth.emailVerification.secret,
+			expiry: envService.vars.auth.emailVerification.expiry,
+		});
 	}
 
 	/**
@@ -72,7 +95,7 @@ export class TestHelper {
 		// Overwrite server settings to ensure tests are consistent
 		// todo: this change will persist after tests. Should this be done via some sort of mocking or override to bypass the database?
 		const serverManagementDatabaseService = this.application.get(ServerManagementService);
-		await serverManagementDatabaseService.updateSettings({
+		await serverManagementDatabaseService._UNSAFE_updateSettings({
 			registrationEnabled: true,
 		});
 	}

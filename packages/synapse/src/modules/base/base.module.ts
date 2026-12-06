@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common";
-
 import { BaseHttpController } from "./base.controller.js";
 
 @Module({

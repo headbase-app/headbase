@@ -1,11 +1,11 @@
-import * as dotenv from "dotenv";
-dotenv.config();
-
+import { loadEnvFile } from "node:process"
 import postgres from "postgres";
-import { resetTestData } from "./database-scripts";
+
+import { resetTestData } from "./database-scripts.js";
 
 async function run() {
 	console.log("Starting database script");
+	loadEnvFile()
 
 	// todo: use DatabaseService rather than having to match postgres config here.
 	const sql = postgres(process.env.DATABASE_URL as string, {

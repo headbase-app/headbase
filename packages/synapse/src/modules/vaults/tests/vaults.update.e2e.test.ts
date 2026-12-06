@@ -3,7 +3,10 @@ import { HttpStatus } from "@nestjs/common";
 
 import { TestHelper } from "@testing/test-helper.js";
 import { expectUnauthorized } from "@testing/common/expect-unauthorized.js";
-import { testVault1 } from "@testing/data/vaults.js";
+import { expectForbidden } from "@testing/common/expect-forbidden.js";
+import { testAdminUser1, testUser1, testUser2Unverified } from "@testing/data/users.js";
+import { testAdminUser1Vault1, testUser1Vault1 } from "@testing/data/vaults.js";
+import { expectBadRequest } from "@testing/common/expect-bad-request.js";
 
 const testHelper = new TestHelper();
 beforeAll(async () => {
@@ -19,29 +22,83 @@ beforeEach(async () => {
 describe("Update Vaults - /v1/vaults [PATCH]", () => {
 	// Testing success cases/happy paths work.
 	describe("Success Cases", () => {
-		test("Given user with admin token, When updating vault, Then the vault should be updated", async () => {
-			const displayName = "updatedName";
+		test("Given user with 'user' role, When updating their own vault, Then the vault should be updated", async () => {
+			const name = "updatedName";
 			const protectedEncryptionKey = "updatedProtectedEncryptionKey";
 			const protectedData = "updatedProtectedData";
-			const adminToken = testHelper.getAdminSecretToken();
+			const sessionToken = await testHelper.getSessionToken(testUser1.id);
 
-			const response = await testHelper.client.patch(`/v1/vaults/${testVault1.id}`).set("Authorization", `Bearer ${adminToken}`).send({
-				displayName,
+			const response = await testHelper.client.patch(`/v1/vaults/${testUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send({
+				name,
 				protectedEncryptionKey,
 				protectedData,
 			});
 			expect(response.statusCode).toEqual(HttpStatus.OK);
 
-			const { statusCode: checkStatusCode, body: checkBody } = await testHelper.client.get(`/v1/vaults/${testVault1.id}`).set("Authorization", `Bearer ${adminToken}`).send();
+			const { statusCode: checkStatusCode, body: checkBody } = await testHelper.client.get(`/v1/vaults/${testUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send();
 
 			expect(checkStatusCode).toEqual(HttpStatus.OK);
 			expect(checkBody).toEqual(
 				expect.objectContaining({
-					...testVault1,
-					displayName,
+					...testUser1Vault1,
+					name,
 					protectedEncryptionKey,
 					protectedData,
-					// todo: add test for timestamp showing today's date after updating?
+					// todo: add test for timestamp showing today's date after updating
+					updatedAt: expect.any(String),
+				}),
+			);
+		});
+
+		test("Given user with 'admin' role, When updating their own vault, Then the vault should be updated", async () => {
+			const name = "updatedName";
+			const protectedEncryptionKey = "updatedProtectedEncryptionKey";
+			const protectedData = "updatedProtectedData";
+			const sessionToken = await testHelper.getSessionToken(testAdminUser1.id);
+
+			const { statusCode } = await testHelper.client.patch(`/v1/vaults/${testAdminUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send({
+				name,
+				protectedEncryptionKey,
+				protectedData,
+			});
+			expect(statusCode).toEqual(HttpStatus.OK);
+
+			const { statusCode: checkStatusCode, body: checkBody } = await testHelper.client.get(`/v1/vaults/${testAdminUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send();
+
+			expect(checkStatusCode).toEqual(HttpStatus.OK);
+			expect(checkBody).toEqual(
+				expect.objectContaining({
+					...testAdminUser1Vault1,
+					name,
+					protectedEncryptionKey,
+					protectedData,
+					updatedAt: expect.any(String),
+				}),
+			);
+		});
+
+		test("Given user with 'admin' role, When updating a different users vault, Then the vault should be updated", async () => {
+			const name = "updatedName";
+			const protectedEncryptionKey = "updatedProtectedEncryptionKey";
+			const protectedData = "updatedProtectedData";
+			const sessionToken = await testHelper.getSessionToken(testAdminUser1.id);
+
+			const { statusCode } = await testHelper.client.patch(`/v1/vaults/${testUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send({
+				name,
+				protectedEncryptionKey,
+				protectedData,
+			});
+			expect(statusCode).toEqual(HttpStatus.OK);
+
+			const { statusCode: checkStatusCode, body: checkBody } = await testHelper.client.get(`/v1/vaults/${testUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send();
+
+			expect(checkStatusCode).toEqual(HttpStatus.OK);
+			expect(checkBody).toEqual(
+				expect.objectContaining({
+					...testUser1Vault1,
+					name,
+					protectedEncryptionKey,
+					protectedData,
 					updatedAt: expect.any(String),
 				}),
 			);
@@ -51,11 +108,21 @@ describe("Update Vaults - /v1/vaults [PATCH]", () => {
 	// Testing auth & user permissions work.
 	describe("Authentication & Permissions", () => {
 		test("Given unauthenticated user, When updating a vault, Then response should be '401 - unauthorized'", async () => {
-			const { statusCode, body } = await testHelper.client.patch(`/v1/vaults/${testVault1.id}`).send({
+			const { statusCode, body } = await testHelper.client.patch(`/v1/vaults/${testUser1Vault1.id}`).send({
 				name: "updatedName",
 			});
 
 			expectUnauthorized(body, statusCode);
+		});
+
+		test("Given user with 'user' role, When updating a different users vault, Then response should be '403 - forbidden'", async () => {
+			const sessionToken = await testHelper.getSessionToken(testUser1.id);
+
+			const { statusCode, body } = await testHelper.client.patch(`/v1/vaults/${testAdminUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send({
+				name: "updatedName",
+			});
+
+			expectForbidden(body, statusCode);
 		});
 	});
 	//
@@ -66,7 +133,17 @@ describe("Update Vaults - /v1/vaults [PATCH]", () => {
 	//   describe("Required Field Validation", () => {})
 	//
 	// Testing internal/system fields are not user editable (timestamps, id, owner relationships etc).
-	describe.todo("Forbidden Field Validation", () => {});
+	describe("Forbidden Field Validation", () => {
+		test("When attempting to update vault owner, Then response should be '400 - bad request'", async () => {
+			const sessionToken = await testHelper.getSessionToken(testUser1.id);
+
+			const { statusCode, body } = await testHelper.client.patch(`/v1/vaults/${testUser1Vault1.id}`).set("Authorization", `Bearer ${sessionToken}`).send({
+				ownerId: testUser2Unverified.id,
+			});
+
+			expectBadRequest(body, statusCode);
+		});
+	});
 	//
 	//   // Testing logical validation works (string formats like email, number ranges, etc)
 	//   describe("Logical Validation", () => {})

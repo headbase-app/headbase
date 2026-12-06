@@ -1,11 +1,14 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseService } from "@services/database/database.service.js";
-import { EventsService } from "@services/events/events.service.js";
 import { ConfigService } from "./config/config.service.js";
+import { DatabaseService } from "@services/database/database.service.js";
+import { EmailService } from "@services/email/email.service.js";
+import { EventsService } from "@services/events/events.service.js";
+import { PasswordService } from "@services/password/password.service.js";
+import { TokenService } from "@services/token/token.service.js";
 
 @Module({
-	providers: [ConfigService, DatabaseService, EventsService],
-	exports: [ConfigService, DatabaseService, EventsService],
+	providers: [ConfigService, DatabaseService, EmailService, EventsService, PasswordService, TokenService],
+	exports: [ConfigService, DatabaseService, EmailService, EventsService, PasswordService, TokenService],
 })
 export class ServicesModule {}

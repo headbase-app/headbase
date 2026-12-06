@@ -24,6 +24,9 @@ describe("Server Module", () => {
 			expect(body).toEqual({
 				version: expect.any(String),
 				registrationEnabled: expect.any(Boolean),
+				limits: {
+					usersMaxDatabases: expect.any(Number),
+				},
 			});
 		});
 

@@ -1,10 +1,11 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from "@nestjs/common";
 import { Response } from "express";
 
-import { ErrorIdentifiers } from "@headbase-app/contracts";
+import { ErrorIdentifiers } from "@headbase-app/cells";
 
 import { BaseError } from "./base/base.error.js";
 import { fallbackMapping, errorHttpMapping } from "./error-http-mappings.js";
+
 
 @Catch(BaseError, HttpException)
 export class ErrorFilter implements ExceptionFilter {

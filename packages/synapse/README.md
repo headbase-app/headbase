@@ -7,6 +7,7 @@ If you just want to self-host a sever instance, it's recommended to use Docker a
 
 ### 0. Prerequisites
 - [Postgres](https://www.postgresql.org/download/) is used for the application database.
+- Emails are sent using SMTP, so an email provider supporting SMTP is required (local dev can log emails without sending).
 
 ### 1. Setup database
 

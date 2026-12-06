@@ -1,5 +1,4 @@
 import { describe, expect, test, beforeAll, beforeEach, afterAll } from "vitest";
-
 import { TestHelper } from "@testing/test-helper.js";
 
 const testHelper = new TestHelper();
@@ -25,7 +24,7 @@ describe("Server Module", () => {
 			expect(body).toEqual({
 				status: "ok",
 				services: {
-					database: "ok",
+					database: "ok"
 				},
 			});
 		});

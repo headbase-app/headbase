@@ -1,9 +1,8 @@
 import postgres, { Sql } from "postgres";
 import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle, PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { Injectable } from "@nestjs/common";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 
 import { ConfigService } from "@services/config/config.service.js";
 import { HealthStatus } from "@modules/server/server.service.js";
@@ -46,12 +45,7 @@ export class DatabaseService {
 	}
 
 	async onApplicationBootstrap() {
-		const migration0 = await readFile(join(__dirname, "./migrations/0000_initial_setup.sql"), { encoding: "utf8" });
-		try {
-			await this.db.execute(sql.raw(migration0));
-		} catch (e) {
-			console.error(e);
-		}
+		await migrate(this.db, { migrationsFolder: "./migrations", migrationsSchema: "public", migrationsTable: "_migrations" });
 	}
 
 	getSQL(): Sql {
@@ -66,7 +60,7 @@ export class DatabaseService {
 		try {
 			await this.db.execute(sql`select 1`);
 			return "ok";
-		} catch (e) {
+		} catch (error) {
 			return "error";
 		}
 	}

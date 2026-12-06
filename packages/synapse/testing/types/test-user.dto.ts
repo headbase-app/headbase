@@ -1,4 +1,4 @@
-import { UserDto } from "@headbase-app/contracts";
+import { UserDto } from "@headbase-app/cells";
 
 export interface TestUserEntity extends UserDto {
 	password: string;

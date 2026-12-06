@@ -5,6 +5,7 @@ import { z } from "zod";
  */
 export const ConfigSchema = z.object({
 	general: z.object({
+		applicationName: z.string(),
 		port: z.number(),
 		allowedOrigins: z.union([z.string(), z.array(z.string())]),
 		logLevel: z.union([z.literal("debug"), z.literal("minimal")]),
@@ -13,7 +14,34 @@ export const ConfigSchema = z.object({
 		url: z.string(),
 	}),
 	auth: z.object({
-		adminSecret: z.string(),
+		issuer: z.string().optional(),
+		audience: z.string().optional(),
+		sessionToken: z.object({
+			expiry: z.string(),
+		}),
+		emailVerification: z.object({
+			secret: z.string(),
+			url: z.url(),
+			expiry: z.string(),
+		}),
+		passwordReset: z.object({
+			secret: z.string(),
+			url: z.url(),
+			expiry: z.string(),
+		}),
+	}),
+	email: z.object({
+		sendMode: z.union([z.literal("smtp"), z.literal("log"), z.literal("silent")]),
+		sender: z.object({
+			name: z.string(),
+			address: z.string(),
+		}),
+		smtp: z.object({
+			host: z.string(),
+			port: z.number().int(),
+			username: z.string(),
+			password: z.string(),
+		}),
 	}),
 });
 export type ConfigSchema = z.infer<typeof ConfigSchema>;
