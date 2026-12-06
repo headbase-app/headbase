@@ -27,14 +27,26 @@ for connecting devices to prove ownership of the given base.
 - `/v1 [GET]`
 
 ### Server Management
-- `/v1/info [GET]`
-- `/v1/health [GET]`
-- `/v1/settings [GET, PATCH]`
+- `/v1/server/info [GET]`
+- `/v1/server/health [GET]`
+- `/v1/server/settings [GET, PATCH]`
 
-### Bases
-- `/v1/bases [GET, POST]`
-- `/v1/bases/:baseId [GET, PATCH, DELETE]`
+### Users
+- `/v1/users [POST]`
+- `/v1/users/:userId [GET, PATCH, DELETE]`
 
-### History
-- `/v1/history/:baseId [GET, POST]`
-- `/v1/history/:baseId/:versionId [GET, DELETE]`
+### Auth
+- `/v1/auth/login [POST]`
+- `/v1/auth/logout [POST]`
+- `/v1/auth/check [GET]`
+- `/v1/auth/verify-email [GET, POST]`
+- `/v1/auth/change-email [GET, POST]` - NOT IMPLEMENTED YET
+- `/v1/auth/reset-password [GET, POST]` - NOT IMPLEMENTED YET
+
+### Databases
+- `/v1/databases [GET, POST]`
+- `/v1/databases/:databaseId [GET, PATCH, DELETE]`
+
+### Document Versions
+- `/v1/versions [GET, POST]`
+- `/v1/versions/:vid [GET, DELETE]`

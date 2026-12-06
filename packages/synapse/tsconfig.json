@@ -1,5 +1,9 @@
 {
-	"include": ["src", "testing"],
+	"include": [
+		"src",
+		"testing",
+		"drizzle.config.ts"
+	],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",

@@ -87,41 +87,15 @@ create trigger update_vault_timestamps before update on vaults for each row exec
 
 --> statement-breakpoint
 /**
-	Files Table
+	Sessions Table
 	-----------
-	Used to store file metadata.
+	Used to store user sessions.
 */
-create table files (
-	"vault_id" uuid not null,
-	"version_id" uuid not null,
-	"previous_version_id" uuid,
-	"file_id" uuid not null,
-	"parent_file_id" uuid,
-	"is_directory" boolean not null,
-	"file_name" varchar(255) not null,
-	"file_hash" text not null,
-	"file_size" integer not null,
-	"created_at" timestamp with time zone not null,
-	"updated_at" timestamp with time zone not null,
-	"deleted_at" timestamp with time zone,
-	"created_by" varchar(100) not null,
-	"updated_by" varchar(100) not null,
-	"deleted_by" varchar(100),
-	"committed_at" timestamp with time zone,
-	constraint files_pk primary key (version_id),
-	constraint files_vault foreign key (vault_id) references vaults(id) on delete cascade
-);
-
---> statement-breakpoint
-/**
-	File Chunks Table
-	-----------
-	Used to store the chunks of each file.
-*/
-create table files_chunks (
-	"version_id" uuid not null,
-	"chunk_hash" text not null,
-	"file_position" integer not null,
-	constraint files_chunks_pk primary key (chunk_hash),
-	constraint files_chunks_file foreign key (version_id) references files(version_id) on delete cascade
+create table sessions (
+	token varchar(64) not null,
+	id uuid default uuid_generate_v4() not null,
+	user_id uuid not null,
+	expires_at timestamp with time zone not null,
+	constraint sessions_pk primary key (token),
+	constraint sessions_user foreign key (user_id) references users(id) on delete cascade
 );

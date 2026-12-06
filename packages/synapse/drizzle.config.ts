@@ -1,5 +1,7 @@
-import "dotenv/config";
+import { loadEnvFile } from "node:process";
 import { defineConfig } from "drizzle-kit";
+
+loadEnvFile();
 
 /**
  * Config for using the drizzle-kit CLI tool locally.

@@ -1,1 +1,0 @@
-# `@headbase-app/cells`
