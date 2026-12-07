@@ -81,7 +81,7 @@ export interface EventMap {
 	[EventIdentifiers.USER_CREATE]: UserCreateEvent;
 	[EventIdentifiers.USER_UPDATE]: UserUpdateEvent;
 	[EventIdentifiers.USER_UPDATE]: UserUpdateEvent;
-	// Vault events
+	// Database events
 	[EventIdentifiers.DATABASE_CREATE]: DatabaseCreateEvent;
 	[EventIdentifiers.DATABASE_UPDATE]: DatabaseUpdateEvent;
 	[EventIdentifiers.DATABASE_DELETE]: DatabaseDeleteEvent;

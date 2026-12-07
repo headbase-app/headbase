@@ -66,27 +66,6 @@ create trigger update_user_timestamps before update on users for each row execut
 
 --> statement-breakpoint
 /**
-	Vaults Table
-	-----------
-	Used to store vaults.
-*/
-create table vaults (
-	"id" uuid not null,
-	"name" varchar(100) not null,
-	"protected_encryption_key" varchar(500) not null,
-	"protected_data" text,
-	"created_at" timestamp with time zone default now() not null,
-	"updated_at" timestamp with time zone default now() not null,
-	"deleted_at" timestamp with time zone,
-	"owner_id" uuid not null,
-	constraint vaults_pk primary key (id),
-	constraint vault_name_unique unique (owner_id, name),
-	constraint vault_owner foreign key (owner_id) references users(id) on delete cascade
-);
-create trigger update_vault_timestamps before update on vaults for each row execute procedure update_table_timestamps();
-
---> statement-breakpoint
-/**
 	Sessions Table
 	-----------
 	Used to store user sessions.
@@ -99,3 +78,24 @@ create table sessions (
 	constraint sessions_pk primary key (token),
 	constraint sessions_user foreign key (user_id) references users(id) on delete cascade
 );
+
+--> statement-breakpoint
+/**
+	Databases Table
+	-----------
+	Used to store databases.
+*/
+create table databases (
+	"id" uuid not null,
+	"name" varchar(100) not null,
+	"protected_encryption_key" varchar(500) not null,
+	"protected_data" text,
+	"created_at" timestamp with time zone default now() not null,
+	"updated_at" timestamp with time zone default now() not null,
+	"deleted_at" timestamp with time zone,
+	"owner_id" uuid not null,
+	constraint databases_pk primary key (id),
+	constraint database_name_unique unique (owner_id, name),
+	constraint database_owner foreign key (owner_id) references users(id) on delete cascade
+);
+create trigger update_database_timestamps before update on databases for each row execute procedure update_table_timestamps();

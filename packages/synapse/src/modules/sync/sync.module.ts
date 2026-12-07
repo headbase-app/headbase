@@ -4,10 +4,10 @@ import { ServicesModule } from "@services/services.module.js";
 import { AuthModule } from "@modules/auth/auth.module.js";
 import { SyncHttpController } from "@modules/sync/sync.controller.js";
 import { SyncService } from "@modules/sync/sync.service.js";
-import { VaultsModule } from "@modules/vaults/vaults.module.js";
+import { DatabasesModule } from "@modules/databases/databases.module.js";
 
 @Module({
-	imports: [ServicesModule, forwardRef(() => AuthModule), VaultsModule],
+	imports: [ServicesModule, forwardRef(() => AuthModule), DatabasesModule],
 	controllers: [SyncHttpController],
 	providers: [SyncService],
 })

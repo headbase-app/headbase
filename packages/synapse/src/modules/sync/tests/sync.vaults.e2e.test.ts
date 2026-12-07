@@ -4,7 +4,7 @@ import testSocket from "superwstest";
 
 import { TestHelper } from "@testing/test-helper.js";
 import { testUser1 } from "@testing/data/users.js";
-import { exampleVault1 } from "@testing/data/vaults.js";
+import { exampleDatabase1 } from "@testing/data/databases.js";
 
 let server: Server;
 const testHelper = new TestHelper();
@@ -41,7 +41,7 @@ describe.todo("Sync Module - Vault Events", () => {
 					await testHelper.client
 						.post("/v1/vaults")
 						.set("Authorization", `Bearer ${sessionToken2}`)
-						.send({ ...exampleVault1, ownerId: testUser1.id });
+						.send({ ...exampleDatabase1, ownerId: testUser1.id });
 				})
 				.expectJson((event) => {
 					expect(event).toEqual(
@@ -51,7 +51,7 @@ describe.todo("Sync Module - Vault Events", () => {
 								// todo: session id should be removed before emitting to clients?
 								sessionId: expect.any(String),
 								vault: {
-									...exampleVault1,
+									...exampleDatabase1,
 									ownerId: testUser1.id,
 								},
 							},
@@ -85,7 +85,7 @@ describe.todo("Sync Module - Vault Events", () => {
 					await testHelper.client
 						.post("/v1/vaults")
 						.set("Authorization", `Bearer ${sessionToken}`)
-						.send({ ...exampleVault1, ownerId: testUser1.id });
+						.send({ ...exampleDatabase1, ownerId: testUser1.id });
 				})
 				// We wait just to make sure that the event is not going to be returned
 				.wait(2000);

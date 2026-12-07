@@ -1,4 +1,4 @@
-import { pgTable, uuid, boolean, timestamp, varchar, foreignKey, text, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, uuid, boolean, timestamp, varchar, foreignKey, text, pgEnum } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm/relations";
 
@@ -27,7 +27,7 @@ export const users = pgTable("users", {
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
-	vaults: many(vaults),
+	databases: many(databases),
 }));
 
 export const sessions = pgTable(
@@ -56,8 +56,8 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
 	}),
 }));
 
-export const vaults = pgTable(
-	"vaults",
+export const databases = pgTable(
+	"databases",
 	{
 		ownerId: uuid("owner_id").notNull(),
 		id: uuid().primaryKey(),
@@ -72,14 +72,14 @@ export const vaults = pgTable(
 		foreignKey({
 			columns: [table.ownerId],
 			foreignColumns: [users.id],
-			name: "vault_owner",
+			name: "database_owner",
 		}).onDelete("cascade"),
 	],
 );
 
-export const vaultsRelations = relations(vaults, ({ one, many }) => ({
+export const databasesRelations = relations(databases, ({ one, many }) => ({
 	user: one(users, {
-		fields: [vaults.ownerId],
+		fields: [databases.ownerId],
 		references: [users.id],
 	}),
 }));
@@ -87,5 +87,5 @@ export const vaultsRelations = relations(vaults, ({ one, many }) => ({
 export const schema = {
 	settings,
 	users,
-	vaults
+	databases
 } as const;

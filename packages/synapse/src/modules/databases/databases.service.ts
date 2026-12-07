@@ -8,7 +8,7 @@ import { UserContext } from "@common/request-context.js";
 import { EventsService } from "@services/events/events.service.js";
 import { EventIdentifiers } from "@services/events/events.js";
 import { DatabaseService } from "@services/database/database.service.js";
-import { vaults } from "@services/database/schema/schema.js";
+import { databases } from "@services/database/schema/schema.js";
 import { SystemError } from "@services/errors/base/system.error.js";
 import { ResourceRelationshipError } from "@services/errors/resource/resource-relationship.error.js";
 import { PG_FOREIGN_KEY_VIOLATION, PG_UNIQUE_VIOLATION } from "@services/database/database-error-codes.js";
@@ -17,7 +17,7 @@ import { isoFormat } from "@services/database/schema/iso-format-date.js";
 import {PermissionsService} from "@modules/auth/permissions.service.js";
 
 @Injectable()
-export class VaultsService {
+export class DatabasesService {
 	constructor(
 		private readonly databaseService: DatabaseService,
 		private readonly eventsService: EventsService,
@@ -27,54 +27,54 @@ export class VaultsService {
 	private static getContextualError(e: any) {
 		if (e instanceof DrizzleQueryError && e.cause instanceof postgres.PostgresError) {
 			if (e.cause.code === PG_FOREIGN_KEY_VIOLATION) {
-				if (e.cause.constraint_name === "vault_owner") {
+				if (e.cause.constraint_name === "database_owner") {
 					return new ResourceRelationshipError({
 						identifier: ErrorIdentifiers.USER_NOT_FOUND,
-						userMessage: "Attempted to add a vault with owner that doesn't exist.",
+						userMessage: "Attempted to add a database with owner that doesn't exist.",
 					});
 				}
 			}
 			if (e.cause.code === PG_UNIQUE_VIOLATION) {
-				if (e.cause.constraint_name === "vault_name_unique") {
+				if (e.cause.constraint_name === "database_name_unique") {
 					return new ResourceRelationshipError({
 						identifier: ErrorIdentifiers.RESOURCE_NOT_UNIQUE,
-						userMessage: "Vault owner already has vault with the given name.",
+						userMessage: "Database owner already has database with the given name.",
 					});
-				} else if (e.cause.constraint_name === "vaults_pk") {
+				} else if (e.cause.constraint_name === "databases_pk") {
 					return new ResourceRelationshipError({
 						identifier: ErrorIdentifiers.RESOURCE_NOT_UNIQUE,
-						userMessage: "Vault with given id already exists.",
+						userMessage: "Database with given id already exists.",
 					});
 				}
 			}
 		}
 
 		return new SystemError({
-			message: "Unexpected error while executing vault query",
+			message: "Unexpected error while executing database query",
 			cause: e,
 		});
 	}
 
-	async get(userContext: UserContext, vaultId: string) {
+	async get(userContext: UserContext, databaseId: string) {
 		const db = this.databaseService.getDatabase();
 
 		let result: DatabaseDto[];
 		try {
 			result = await db
 				.select({
-					...getTableColumns(vaults),
-					createdAt: isoFormat(vaults.createdAt),
-					updatedAt: isoFormat(vaults.updatedAt),
+					...getTableColumns(databases),
+					createdAt: isoFormat(databases.createdAt),
+					updatedAt: isoFormat(databases.updatedAt),
 				})
-				.from(vaults)
-				.where(eq(vaults.id, vaultId));
+				.from(databases)
+				.where(eq(databases.id, databaseId));
 		} catch (e) {
-			throw VaultsService.getContextualError(e);
+			throw DatabasesService.getContextualError(e);
 		}
 		if (!result[0]) {
 			throw new ResourceNotFoundError({
 				identifier: ErrorIdentifiers.RESOURCE_NOT_FOUND,
-				userMessage: "The requested vault could not be found.",
+				userMessage: "The requested database could not be found.",
 			});
 		}
 
@@ -88,8 +88,8 @@ export class VaultsService {
 	}
 
 	/**
-	 * Add a vault which was created on a local device to the server.
-	 * Vaults are created on a local device before being pushed to the server, so there is no separate "CreateDatabaseDto" here.
+	 * Add a database which was created on a local device to the server.
+	 * Databases are created on a local device before being pushed to the server, so there is no separate "CreateDatabaseDto" here.
 	 *
 	 * // todo: use separate verbs like "push" and "sync" rather than "create" and "update" to distinguish resources managed by the server vs local devices?
 	 */
@@ -105,18 +105,18 @@ export class VaultsService {
 		let result: DatabaseDto[];
 		try {
 			result = await db
-				.insert(vaults)
+				.insert(databases)
 				.values(DatabaseDto)
 				.returning({
-					...getTableColumns(vaults),
-					createdAt: isoFormat(vaults.createdAt),
-					updatedAt: isoFormat(vaults.updatedAt),
+					...getTableColumns(databases),
+					createdAt: isoFormat(databases.createdAt),
+					updatedAt: isoFormat(databases.updatedAt),
 				});
 		} catch (e) {
-			throw VaultsService.getContextualError(e);
+			throw DatabasesService.getContextualError(e);
 		}
 		if (!result[0]) {
-			throw new SystemError({ identifier: ErrorIdentifiers.SYSTEM_UNEXPECTED, message: "Returning vault after creation failed" });
+			throw new SystemError({ identifier: ErrorIdentifiers.SYSTEM_UNEXPECTED, message: "Returning database after creation failed" });
 		}
 
 		this.eventsService.dispatch({
@@ -130,28 +130,28 @@ export class VaultsService {
 		return result[0];
 	}
 
-	async update(userContext: UserContext, vaultId: string, updateDatabaseDto: UpdateDatabaseDto): Promise<DatabaseDto> {
-		// Fetching vault checks ownership permissions.
-		await this.get(userContext, vaultId);
+	async update(userContext: UserContext, databaseId: string, updateDatabaseDto: UpdateDatabaseDto): Promise<DatabaseDto> {
+		// Fetching database checks ownership permissions.
+		await this.get(userContext, databaseId);
 
 		const db = this.databaseService.getDatabase();
 
 		let result: DatabaseDto[];
 		try {
 			result = await db
-				.update(vaults)
+				.update(databases)
 				.set(updateDatabaseDto)
-				.where(eq(vaults.id, vaultId))
+				.where(eq(databases.id, databaseId))
 				.returning({
-					...getTableColumns(vaults),
-					createdAt: isoFormat(vaults.createdAt),
-					updatedAt: isoFormat(vaults.updatedAt),
+					...getTableColumns(databases),
+					createdAt: isoFormat(databases.createdAt),
+					updatedAt: isoFormat(databases.updatedAt),
 				});
 		} catch (e) {
-			throw VaultsService.getContextualError(e);
+			throw DatabasesService.getContextualError(e);
 		}
 		if (!result[0]) {
-			throw new SystemError({ identifier: ErrorIdentifiers.SYSTEM_UNEXPECTED, message: "Returning vault after update failed" });
+			throw new SystemError({ identifier: ErrorIdentifiers.SYSTEM_UNEXPECTED, message: "Returning database after update failed" });
 		}
 
 		this.eventsService.dispatch({
@@ -165,19 +165,19 @@ export class VaultsService {
 		return result[0];
 	}
 
-	async delete(userContext: UserContext, vaultId: string): Promise<void> {
-		// Fetching vault checks ownership permissions.
-		const vault = await this.get(userContext, vaultId);
+	async delete(userContext: UserContext, databaseId: string): Promise<void> {
+		// Fetching database checks ownership permissions.
+		const database = await this.get(userContext, databaseId);
 
 		const db = this.databaseService.getDatabase();
-		await db.delete(vaults).where(eq(vaults.id, vaultId));
+		await db.delete(databases).where(eq(databases.id, databaseId));
 
 		this.eventsService.dispatch({
 			type: EventIdentifiers.DATABASE_DELETE,
 			detail: {
 				sessionId: userContext.sessionId,
-				databaseId: vaultId,
-				ownerId: vault.ownerId,
+				databaseId: databaseId,
+				ownerId: database.ownerId,
 			},
 		});
 	}
@@ -197,12 +197,12 @@ export class VaultsService {
 
 		return db
 			.select({
-				...getTableColumns(vaults),
-				createdAt: isoFormat(vaults.createdAt),
-				updatedAt: isoFormat(vaults.updatedAt),
+				...getTableColumns(databases),
+				createdAt: isoFormat(databases.createdAt),
+				updatedAt: isoFormat(databases.updatedAt),
 			})
-			.from(vaults)
-			.where(inArray(vaults.ownerId, ownerIds))
-			.orderBy(vaults.updatedAt);
+			.from(databases)
+			.where(inArray(databases.ownerId, ownerIds))
+			.orderBy(databases.updatedAt);
 	}
 }

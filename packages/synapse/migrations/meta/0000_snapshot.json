@@ -161,8 +161,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.vaults": {
-      "name": "vaults",
+    "public.databases": {
+      "name": "databases",
       "schema": "",
       "columns": {
         "owner_id": {
@@ -218,9 +218,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "vault_owner": {
-          "name": "vault_owner",
-          "tableFrom": "vaults",
+        "database_owner": {
+          "name": "database_owner",
+          "tableFrom": "databases",
           "tableTo": "users",
           "columnsFrom": [
             "owner_id"

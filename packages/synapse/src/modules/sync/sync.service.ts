@@ -11,7 +11,7 @@ import { AccessUnauthorizedError } from "@services/errors/access/access-unauthor
 import { SystemError } from "@services/errors/base/system.error.js";
 import { AccessForbiddenError } from "@services/errors/access/access-forbidden.error.js";
 import { EventIdentifiers, ExternalServerEvent, ServerEvent } from "@services/events/events.js";
-import { VaultsService } from "@modules/vaults/vaults.service.js";
+import { DatabasesService } from "@modules/databases/databases.service.js";
 
 // Actions which are sent by the sync service to the websocket controller.
 // The websocket controller stores sockets and rooms, but relies on the service for all logic.
@@ -64,7 +64,7 @@ export class SyncService {
 
 	constructor(
 		private readonly eventService: EventsService,
-		private readonly vaultsService: VaultsService,
+		private readonly vaultsService: DatabasesService,
 	) {}
 
 	onApplicationBootstrap() {

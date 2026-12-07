@@ -1,6 +1,6 @@
 import { Sql } from "postgres";
 import { exampleUser1, testAdminUser1, testAdminUser2Unverified, testUser1, testUser2Unverified } from "./data/users.js";
-import { testAdminUser1Vault1, testUser1Vault1, testUser1Vault2 } from "./data/vaults.js";
+import { testAdminUser1Database1, testUser1Database1, testUser1Database2 } from "./data/databases.js";
 
 export interface ScriptOptions {
 	logging: boolean;
@@ -56,8 +56,8 @@ export async function seedTestData(sql: Sql<any>, options?: ScriptOptions) {
 		await sql`insert into users ${sql([user])}`;
 	}
 
-	for (const vault of [testUser1Vault1, testUser1Vault2, testAdminUser1Vault1]) {
-		await sql`insert into vaults ${sql([vault])}`;
+	for (const database of [testUser1Database1, testUser1Database2, testAdminUser1Database1]) {
+		await sql`insert into databases ${sql([database])}`;
 	}
 
 	if (options?.logging) {
