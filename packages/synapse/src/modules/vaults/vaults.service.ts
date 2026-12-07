@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import postgres from "postgres";
 import { DrizzleQueryError, eq, getTableColumns, inArray } from "drizzle-orm";
 
-import { ErrorIdentifiers, UpdateVaultDto, VaultDto, VaultsQueryParams } from "@headbase-app/cells";
+import { ErrorIdentifiers, UpdateDatabaseDto, DatabaseDto, DatabasesQueryParams } from "@headbase-app/cells";
 
 import { UserContext } from "@common/request-context.js";
 import { EventsService } from "@services/events/events.service.js";
@@ -58,7 +58,7 @@ export class VaultsService {
 	async get(userContext: UserContext, vaultId: string) {
 		const db = this.databaseService.getDatabase();
 
-		let result: VaultDto[];
+		let result: DatabaseDto[];
 		try {
 			result = await db
 				.select({
@@ -89,24 +89,24 @@ export class VaultsService {
 
 	/**
 	 * Add a vault which was created on a local device to the server.
-	 * Vaults are created on a local device before being pushed to the server, so there is no separate "CreateVaultDto" here.
+	 * Vaults are created on a local device before being pushed to the server, so there is no separate "CreateDatabaseDto" here.
 	 *
 	 * // todo: use separate verbs like "push" and "sync" rather than "create" and "update" to distinguish resources managed by the server vs local devices?
 	 */
-	async create(userContext: UserContext, vaultDto: VaultDto): Promise<VaultDto> {
+	async create(userContext: UserContext, DatabaseDto: DatabaseDto): Promise<DatabaseDto> {
 		await this.permissionsService.guardOwnership({
 			userContext,
-			ownerId: vaultDto.ownerId,
+			ownerId: DatabaseDto.ownerId,
 			allowAdminBypass: true,
 		});
 
 		const db = this.databaseService.getDatabase();
 
-		let result: VaultDto[];
+		let result: DatabaseDto[];
 		try {
 			result = await db
 				.insert(vaults)
-				.values(vaultDto)
+				.values(DatabaseDto)
 				.returning({
 					...getTableColumns(vaults),
 					createdAt: isoFormat(vaults.createdAt),
@@ -130,17 +130,17 @@ export class VaultsService {
 		return result[0];
 	}
 
-	async update(userContext: UserContext, vaultId: string, updateVaultDto: UpdateVaultDto): Promise<VaultDto> {
+	async update(userContext: UserContext, vaultId: string, updateDatabaseDto: UpdateDatabaseDto): Promise<DatabaseDto> {
 		// Fetching vault checks ownership permissions.
 		await this.get(userContext, vaultId);
 
 		const db = this.databaseService.getDatabase();
 
-		let result: VaultDto[];
+		let result: DatabaseDto[];
 		try {
 			result = await db
 				.update(vaults)
-				.set(updateVaultDto)
+				.set(updateDatabaseDto)
 				.where(eq(vaults.id, vaultId))
 				.returning({
 					...getTableColumns(vaults),
@@ -182,7 +182,7 @@ export class VaultsService {
 		});
 	}
 
-	async query(userContext: UserContext, query: VaultsQueryParams) {
+	async query(userContext: UserContext, query: DatabasesQueryParams) {
 		const ownerIds = query.ownerIds || [userContext.id];
 
 		for (const ownerId of ownerIds) {

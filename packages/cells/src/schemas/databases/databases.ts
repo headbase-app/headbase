@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {createIdField, createDateField, ProtectedDataField} from "../common/fields.js";
 
-export const VaultDto = z.object({
+export const DatabaseDto = z.object({
 	id: createIdField(),
 	name: z.string()
 		.min(1, "name must be at least 1 character.")
@@ -15,14 +15,14 @@ export const VaultDto = z.object({
 	updatedAt: createDateField('updatedAt'),
 	deletedAt: createDateField('deletedAt').nullable(),
 }).strict()
-export type VaultDto = z.infer<typeof VaultDto>;
+export type DatabaseDto = z.infer<typeof DatabaseDto>;
 
-export const UpdateVaultDto = VaultDto
+export const UpdateDatabaseDto = DatabaseDto
 	.pick({name: true, protectedEncryptionKey: true, protectedData: true})
 	.partial();
-export type UpdateVaultDto = z.infer<typeof UpdateVaultDto>;
+export type UpdateDatabaseDto = z.infer<typeof UpdateDatabaseDto>;
 
-export const CreateLocalVaultDto = VaultDto
+export const CreateLocalDatabaseDto = DatabaseDto
 	.pick({name: true, protectedEncryptionKey: true, protectedData: true})
 	.partial();
-export type CreateLocalVaultDto = z.infer<typeof CreateLocalVaultDto>;
+export type CreateLocalDatabaseDto = z.infer<typeof CreateLocalDatabaseDto>;

@@ -15,8 +15,8 @@ export * from "./schemas/auth/request/login.auth.request.js";
 export * from "./schemas/auth/request/verify-email.auth.request.js";
 export * from "./schemas/auth/response/auth-user-response.js";
 
-export * from "./schemas/vaults/vaults.js"
-export * from "./schemas/vaults/vaults-params.js"
+export * from "./schemas/databases/databases.js"
+export * from "./schemas/databases/databases-params.js"
 
 export * from "./schemas/documents/documents.js"
 export * from "./schemas/documents/documents-params.js"

@@ -1,4 +1,4 @@
-import { VaultDto, UserDto } from "@headbase-app/cells";
+import { DatabaseDto, UserDto } from "@headbase-app/cells";
 
 export const EventIdentifiers = {
 	// Auth Events
@@ -54,14 +54,14 @@ export interface DatabaseCreateEvent {
 	type: typeof EventIdentifiers.DATABASE_CREATE;
 	detail: {
 		sessionId: string;
-		database: VaultDto;
+		database: DatabaseDto;
 	};
 }
 export interface DatabaseUpdateEvent {
 	type: typeof EventIdentifiers.DATABASE_UPDATE;
 	detail: {
 		sessionId: string;
-		database: VaultDto;
+		database: DatabaseDto;
 	};
 }
 export interface DatabaseDeleteEvent {
