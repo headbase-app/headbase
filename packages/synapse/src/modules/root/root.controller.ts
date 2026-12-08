@@ -1,7 +1,7 @@
 import { Controller, Get, Version } from "@nestjs/common";
 
 @Controller()
-export class BaseHttpController {
+export class RootHttpController {
 	@Get()
 	sendWelcomeMessage() {
 		return {

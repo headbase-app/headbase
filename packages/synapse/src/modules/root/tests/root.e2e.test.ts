@@ -12,9 +12,9 @@ beforeEach(async () => {
 	await testHelper.beforeEach();
 });
 
-describe("Base Module", () => {
+describe("Root Module", () => {
 	/**
-	 * Base Route (/)
+	 * Root Route (/)
 	 */
 	describe("/ [GET]", () => {
 		test("When a request is made, the response should be a string message", async () => {
@@ -33,7 +33,7 @@ describe("Base Module", () => {
 	});
 
 	/**
-	 * Base V1 Route (/v1)
+	 * Root V1 Route (/v1)
 	 */
 	describe("/v1 [GET]", () => {
 		test("When a request is made, the response should be a string message", async () => {
