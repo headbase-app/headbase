@@ -1,4 +1,4 @@
-import { pgTable, uuid, boolean, timestamp, varchar, foreignKey, text, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, uuid, boolean, timestamp, varchar, foreignKey, text, pgEnum, jsonb} from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm/relations";
 
@@ -64,8 +64,8 @@ export const databases = pgTable(
 		name: varchar({ length: 100 }).notNull(),
 		protectedEncryptionKey: varchar("protected_encryption_key", { length: 500 }).notNull(),
 		protectedData: text("protected_data"),
-		createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+		createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).notNull(),
 		deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "string" }),
 	},
 	(table) => [
@@ -84,8 +84,31 @@ export const databasesRelations = relations(databases, ({ one, many }) => ({
 	}),
 }));
 
+export const documents = pgTable("documents", {
+	databaseId: uuid("database_id").notNull(),
+	vid: uuid().primaryKey(),
+	id: uuid().notNull(),
+	type: varchar({ length: 100 }).notNull(),
+	data: jsonb(),
+	// todo: bytea not defined in package but should exists according to https://orm.drizzle.team/docs/column-types/pg#bytea?
+	// possibly need custom type mapping?
+	//blob: bytea().notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).notNull(),
+	deleted: boolean(),
+},
+	(table) => [
+		foreignKey({
+			columns: [table.databaseId],
+			foreignColumns: [databases.id],
+			name: "document_database",
+		}).onDelete("cascade"),
+	]
+)
+
 export const schema = {
 	settings,
 	users,
-	databases
+	databases,
+	documents,
 } as const;

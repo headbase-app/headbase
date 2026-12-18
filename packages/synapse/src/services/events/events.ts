@@ -1,4 +1,4 @@
-import { DatabaseDto, UserDto } from "@headbase-app/cells";
+import {DatabaseDto, DocumentDto, UserDto} from "@headbase-app/cells";
 
 export const EventIdentifiers = {
 	// Auth Events
@@ -12,6 +12,10 @@ export const EventIdentifiers = {
 	DATABASE_CREATE: "database-create",
 	DATABASE_UPDATE: "database-update",
 	DATABASE_DELETE: "database-delete",
+	// Database Events
+	DOCUMENT_CREATE: "document-create",
+	DOCUMENT_DELETE: "document-delete",
+	DOCUMENT_PURGE: "document-purge",
 } as const;
 
 export interface AuthLoginEvent {
@@ -73,6 +77,32 @@ export interface DatabaseDeleteEvent {
 	};
 }
 
+
+export interface DocumentCreateEvent {
+	type: typeof EventIdentifiers.DOCUMENT_CREATE;
+	detail: {
+		sessionId: string;
+		databaseId: string;
+		document: DocumentDto;
+	};
+}
+export interface DocumentDeleteEvent {
+	type: typeof EventIdentifiers.DOCUMENT_DELETE;
+	detail: {
+		sessionId: string;
+		databaseId: string;
+		document: DocumentDto;
+	};
+}
+export interface DocumentPurgeEvent {
+	type: typeof EventIdentifiers.DOCUMENT_PURGE;
+	detail: {
+		sessionId: string;
+		databaseId: string;
+		documentId: string;
+	};
+}
+
 export interface EventMap {
 	// Auth events
 	[EventIdentifiers.AUTH_LOGIN]: AuthLoginEvent;
@@ -85,6 +115,10 @@ export interface EventMap {
 	[EventIdentifiers.DATABASE_CREATE]: DatabaseCreateEvent;
 	[EventIdentifiers.DATABASE_UPDATE]: DatabaseUpdateEvent;
 	[EventIdentifiers.DATABASE_DELETE]: DatabaseDeleteEvent;
+	// Document events
+	[EventIdentifiers.DOCUMENT_CREATE]: DocumentCreateEvent;
+	[EventIdentifiers.DOCUMENT_DELETE]: DocumentDeleteEvent;
+	[EventIdentifiers.DOCUMENT_PURGE]: DocumentPurgeEvent;
 }
 
 export type ServerEvent =
@@ -96,6 +130,9 @@ export type ServerEvent =
 	| DatabaseCreateEvent
 	| DatabaseUpdateEvent
 	| DatabaseDeleteEvent
+	| DocumentCreateEvent
+	| DocumentDeleteEvent
+	| DocumentPurgeEvent
 export type EventIdentifiers = keyof EventMap;
 
-export type ExternalServerEvent = UserUpdateEvent | UserDeleteEvent | DatabaseCreateEvent | DatabaseUpdateEvent | DatabaseDeleteEvent;
+export type ExternalServerEvent = UserUpdateEvent | UserDeleteEvent | DatabaseCreateEvent | DatabaseUpdateEvent | DatabaseDeleteEvent | DocumentCreateEvent |  DocumentDeleteEvent | DocumentPurgeEvent;
