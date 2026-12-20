@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { RootHttpController } from "./root.controller.js";
+import { RootHttpController } from "./root.http.js";
 
 @Module({
 	controllers: [RootHttpController],

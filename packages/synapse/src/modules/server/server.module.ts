@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { ServerManagementService } from "@modules/server/server.service.js";
-import { ServerManagementHttpController } from "@modules/server/server.controller.js";
+import { ServerManagementHttpController } from "@modules/server/server.http.js";
 import { ServicesModule } from "@services/services.module.js";
 import { AuthModule } from "@modules/auth/auth.module.js";
 

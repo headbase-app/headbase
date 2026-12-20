@@ -1,4 +1,4 @@
-import postgres, { Sql } from "postgres";
+import postgres, { Sql, Error as PostgresError } from "postgres";
 import { sql } from "drizzle-orm";
 import { drizzle, PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { Injectable } from "@nestjs/common";
@@ -8,6 +8,7 @@ import {join as path_join} from "path";
 import { ConfigService } from "@services/config/config.service.js";
 import { HealthStatus } from "@modules/server/server.service.js";
 import { schema } from "./schema/schema.js";
+import {SystemError} from "@services/errors/base/system.error.js";
 
 @Injectable()
 export class DatabaseService {
@@ -46,6 +47,13 @@ export class DatabaseService {
 	}
 
 	async onApplicationBootstrap() {
+		const healthStatus = await this.healthCheck()
+		if (healthStatus === 'error') {
+			throw new SystemError({
+				message: "[database] Database health check failed at start up. Likely postgres isn't running or DATABASE_URL is incorrect."
+			})
+		}
+
 		const sql_000_initial_setup = await fs_readFile(path_join(import.meta.dirname, "../../../migrations/0000_initial_setup.sql"), {encoding: "utf8"});
 		await this.db.execute(sql_000_initial_setup)
 	}
